@@ -1,9 +1,12 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { useRoute } from 'vue-router'
 import { logService } from '../services/api'
 
 import rrwebPlayer from 'rrweb-player'
 import 'rrweb-player/dist/style.css'
+
+const route = useRoute()
 
 const playerContainer = ref(null)
 const isLoading = ref(true)
@@ -27,8 +30,19 @@ const handleResize = () => {
 
 onMounted(async () => {
   try {
-    // Ambil data dari BE
-    const events = await logService.getLogs();
+
+    // 1. Baca ID dari URL
+    const sessionId = route.query.id;
+    
+    // 2. Jika ada orang iseng buka /replay tanpa ID, hentikan
+    if (!sessionId) {
+      errorMessage.value = "ID Sesi tidak ditemukan. Silakan buka dari Dashboard Admin.";
+      isLoading.value = false;
+      return;
+    }
+
+    // Ambil data dari BE by id
+    const events = await logService.getLogById(sessionId);
 
     if (!events || events.length < 2) {
       errorMessage.value = "Data rekaman kosong atau kurang dari 2 event.";
