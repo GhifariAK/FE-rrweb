@@ -1,0 +1,13 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: linear-gradient(135deg, #04023a 0%, #1b1bd2 50%, #6d28d9 100%);
+  background-attachment: fixed; /* Wajib! Agar gradien tidak terpotong meski di-scroll */
+  color: #f1f5f9;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  min-height: 100vh;
+}
