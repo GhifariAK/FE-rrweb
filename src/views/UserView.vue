@@ -4,6 +4,9 @@ import * as rrweb from 'rrweb'
 import { useRouter } from 'vue-router'
 import { logService } from '../services/api'
 
+// rudderstack
+import { analyticsService } from '../services/rudderstack'
+
 const router = useRouter()
 
 const isRecording = ref(false)
@@ -12,6 +15,10 @@ const isRecording = ref(false)
 let events = []
 
 let stopFn = null
+
+// Data form dummy untuk melacak aksi submit
+const namaLengkap = ref('')
+const password = ref('')
 
 // Tombol 1: Mulai Rekam
 const startRecord = () => {
@@ -24,6 +31,24 @@ const startRecord = () => {
       events.push(event) // Memasukan data kedalam array
     }
   })
+
+  // Catatn event ke RudderStack
+  analyticsService.track('Record_Started', {
+    page_source: 'User_Registration_Page'
+  })
+}
+
+// Tombol Form Submit Dummy
+const submitFormDummy = () => {
+  // Validasi agar form tidak kosong
+  if (!namaLengkap.value || !password.value) return alert('Pastikan telah mengisi nama dan password terlebih dulu!')
+
+  // Catat event ke ruddderstack bahwa user berhasil submit form di session recording
+  analyticsService.track('Form_Submitted', {
+    input_fields_filled: ['nama_lengkap', 'password_masked']
+  })
+
+  alert('Data form dummy berhasil disubmit (Terekam oleh sistem)!')
 }
 
 // Tombol 2: Stop record, dan Kirim ke Backend
@@ -38,7 +63,7 @@ const stopAndReplay = async () => {
   console.log("JUMLAH EVENT TEREKAM:", events.length)
   console.log("ISI JSON REKAMAN:", events)
 
-  
+
   if (events.length < 2) {
     alert('Data terlalu sedikit! Lakukan lebih banyak event sebelum melakukan Stop Record.')
     return
@@ -47,6 +72,12 @@ const stopAndReplay = async () => {
   try {
     // Tembak data ke backend Golang
     await logService.saveLogs(events)
+
+    // Catat event ke RudderStack bahwa user berhasil menyelesaikan seluruh proses record dan mengirim data ke backend
+    analyticsService.track('Record_Saved', {
+      total_rrweb_events: events.length,
+      status: 'success'
+    })
     
   } catch (error) {
     console.error('Gagal kirim log:', error)
@@ -69,22 +100,22 @@ const stopAndReplay = async () => {
     </div>
 
     <div class="form-wrapper">
-      <div class="form-card">
+      <form @submit.prevent="submitFormDummy" class="form-card">
         <h2>Form Pendaftaran Dummy</h2>
         <p class="subtitle">Silakan isi data ini saat recording</p>
 
         <div class="input-group">
           <label>Nama Lengkap</label>
-          <input type="text" placeholder="Masukkan nama..." />
+          <input v-model="namaLengkap" type="text" placeholder="Masukkan nama..." />
         </div>
 
         <div class="input-group">
           <label>Password (Otomatis Disensor)</label>
-          <input type="password" placeholder="Rahasia..." />
+          <input v-model="password"type="password" placeholder="Password..." />
         </div>
 
-        <button class="btn-submit">Submit Form</button>
-      </div>
+        <button type="submit" class="btn-submit">Submit Form</button>
+      </form>
     </div>
     
   </main>

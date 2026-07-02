@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@rudderstack/analytics-js": "^3.31.4",
     "rrweb": "^2.1.0",
     "rrweb-player": "1.0.0-alpha.4",
     "vue": "^3.5.38",
